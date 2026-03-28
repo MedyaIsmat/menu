@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew & Bean QR Menu | Scan Here</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f0eb, #e8d9c5);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .qr-container {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(62, 39, 35, 0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 5px solid #8B4513;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qr-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 60%, rgba(139, 69, 19, 0.1) 100%);
+            pointer-events: none;
+        }
+
+        .logo {
+            margin-bottom: 25px;
+        }
+
+        .logo h1 {
+            font-size: 2.8rem;
+            color: #3E2723;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #8B4513;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        .qr-header {
+            margin-bottom: 30px;
+        }
+
+        .qr-header h2 {
+            color: #3E2723;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .qr-header p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .qrcode-display {
+            margin: 30px 0;
+            padding: 25px;
+            background: #f9f5f0;
+            border-radius: 15px;
+            border: 3px dashed #D4AF37;
+            position: relative;
+        }
+
+        #qrcode {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .scan-instructions {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            border-radius: 15px;
+            text-align: left;
+        }
+
+        .scan-instructions h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .scan-instructions ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .scan-instructions li {
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .lang-btn {
+            padding: 12px 25px;
+            background: #f5f0eb;
+            border: 2px solid #D4AF37;
+            border-radius: 50px;
+            color: #3E2723;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-btn:hover {
+            background: #D4AF37;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .lang-btn.active {
+            background: #8B4513;
+            color: white;
+            border-color: #8B4513;
+        }
+
+        .menu-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f5f0;
+            border-radius: 15px;
+            text-align: left;
+        }
+
+        .menu-info h3 {
+            color: #3E2723;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coffee-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0d6cc;
+        }
+
+        .coffee-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #3E2723;
+        }
+
+        .item-price {
+            color: #8B4513;
+            font-weight: 700;
+        }
+
+        .qr-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0d6cc;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .qr-footer a {
+            color: #8B4513;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .qr-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .qr-animation {
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .qr-container {
+                padding: 25px;
+            }
+            
+            .logo h1 {
+                font-size: 2.2rem;
+            }
+            
+            #qrcode {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .lang-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .qr-container {
+                padding: 20px;
+            }
+            
+            #qrcode {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .language-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .lang-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="qr-container">
+        <div class="qr-animation"></div>
+        
+        <div class="logo">
+            <h1>Brew & Bean</h1>
+            <p>Modern Coffee Experience</p>
+        </div>
+        
+        <div class="qr-header">
+            <h2><i class="fas fa-qrcode"></i> Digital Coffee Menu</h2>
+            <p>Scan this QR code with your phone camera to view our complete digital coffee menu</p>
+        </div>
+        
+        <div class="qrcode-display">
+            <div id="qrcode"></div>
+            <div class="scan-instructions">
+                <h3><i class="fas fa-mobile-alt"></i> How to Scan:</h3>
+                <ol>
+                    <li>Open your phone's camera app</li>
+                    <li>Point camera at QR code</li>
+                    <li>Tap the notification that appears</li>
+                    <li>View complete digital menu</li>
+                </ol>
+                <p><i class="fas fa-lightbulb"></i> <strong>Tip:</strong> Make sure QR code is well-lit and fully visible</p>
+            </div>
+        </div>
+        
+        <div class="language-selector">
+            <button class="lang-btn active" onclick="generateQRCode('en')">
+                <i class="fas fa-globe"></i> English
+            </button>
+            <button class="lang-btn" onclick="generateQRCode('ar')">
+                <i class="fas fa-globe"></i> العربية
+            </button>
+            <button class="lang-btn" onclick="generateQRCode('ku')">
+                <i class="fas fa-globe"></i> کوردی
+            </button>
+        </div>
+        
+        <div class="menu-info">
+            <h3><i class="fas fa-mug-hot"></i> What's in the QR Menu:</h3>
+            <div class="coffee-item">
+                <span class="item-name">Neural Network Nitro</span>
+                <span class="item-price">$6.50</span>
+            </div>
+            <div class="coffee-item">
+                <span class="item-name">Quantum Espresso</span>
+                <span class="item-price">$5.00</span>
+            </div>
+            <div class="coffee-item">
+                <span class="item-name">Holographic Matcha</span>
+                <span class="item-price">$7.50</span>
+            </div>
+            <div class="coffee-item">
+                <span class="item-name">Blockchain Blend</span>
+                <span class="item-price">$8.00</span>
+            </div>
+            <div class="coffee-item">
+                <span class="item-name">+ 4 more specialty drinks</span>
+                <span class="item-price"><i class="fas fa-ellipsis-h"></i></span>
+            </div>
+        </div>
+        
+        <div class="qr-footer">
+            <p><i class="fas fa-info-circle"></i> This QR code links to: <strong id="qrLink">https://brewbean.com/menu-en</strong></p>
+            <p>Generated: <span id="generationTime"></span> | <a href="#" onclick="refreshQR()"><i class="fas fa-sync-alt"></i> Refresh QR</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Menu data for QR code
+        const menuData = {
+            en: {
+                url: "https://brewbean.com/menu-en",
+                title: "Brew & Bean Digital Coffee Menu",
+                items: [
+                    { name: "Neural Network Nitro", price: "$6.50", desc: "AI-optimized cold brew with nitrogen infusion" },
+                    { name: "Quantum Espresso", price: "$5.00", desc: "Precision-extracted using quantum pressure algorithm" },
+                    { name: "Holographic Matcha", price: "$7.50", desc: "Ceremonial grade matcha with edible holographic powder" },
+                    { name: "Blockchain Blend", price: "$8.00", desc: "Traceable single-origin beans with blockchain verification" },
+                    { name: "Cyborg Cold Brew", price: "$6.00", desc: "48-hour cold brew with biometric adaptation" },
+                    { name: "Seasonal AI Latte", price: "$7.00", desc: "ML algorithm creates unique latte art based on weather" },
+                    { name: "NFT Cappuccino", price: "$6.50", desc: "Limited edition with unique digital art NFT" },
+                    { name: "Metaverse Mocha", price: "$8.50", desc: "VR compatible mocha with spatial audio pairing" }
+                ],
+                info: "Open 6:00 AM - 10:00 PM | Free WiFi | AI Barista"
+            },
+            ar: {
+                url: "https://brewbean.com/menu-ar",
+                title: "قائمة القهوة الرقمية - بريو أند بين",
+                items: [
+                    { name: "نيترو الشبكة العصبية", price: "٩٤٢٥ دينار", desc: "مشروب بارد معزز بالنيتروجين محسن بالذكاء الاصطناعي" },
+                    { name: "إسبريسو الكم", price: "٧٢٥٠ دينار", desc: "مستخلص بدقة باستخدام خوارزمية الضغط الكمي" },
+                    { name: "ماتشا الهولوغرام", price: "١٠٨٧٥ دينار", desc: "ماتشا من الدرجة الاحتفالية مع مسحوق هولوغرام صالح للأكل" },
+                    { name: "خليط بلوكشين", price: "١١٦٠٠ دينار", desc: "حبوب من أصل واحد قابلة للتتبع مع توثيق بلوكشين" },
+                    { name: "مشروب سايبورغ البارد", price: "٨٧٠٠ دينار", desc: "مشروب بارد لمدة 48 ساعة مع تكيف بيومتري" },
+                    { name: "لاتيه الذكاء الاصطناعي الموسمي", price: "١٠١٥٠ دينار", desc: "خوارزمية التعلم الآلي تخلق فن لاتيه فريداً" },
+                    { name: "كابتشينو NFT", price: "٩٤٢٥ دينار", desc: "إصدار محدود مع NFT فني رقمي فريد" },
+                    { name: "موكا الميتافيرس", price: "١٢٣٢٥ دينار", desc: "موكا متوافقة مع الواقع الافتراضي مع إقران صوتي مكاني" }
+                ],
+                info: "مفتوح 6 صباحاً - 10 مساءً | واي فاي مجاني | مساعد باريستا بالذكاء الاصطناعي"
+            },
+            ku: {
+                url: "https://brewbean.com/menu-ku",
+                title: "Menûya Qehweya Dîjîtal - Brew & Bean",
+                items: [
+                    { name: "Neural Network Nitro", price: "٩٤٢٥ دینار", desc: "Birava sar aî-optimîzekirî bi tehlîla nîtrojenê" },
+                    { name: "Quantum Espresso", price: "٧٢٥٠ دینار", desc: "Bi algoritmeya zexta kuantumê hatiye derxistin" },
+                    { name: "Holographic Matcha", price: "١٠٨٧٥ دینار", desc: "Matcha dereceya seremoniya bi toza holografîk" },
+                    { name: "Blockchain Blend", price: "١١٦٠٠ دینار", desc: "Tovên ji yek jêderê bi piştrastkirina blockchainê" },
+                    { name: "Cyborg Cold Brew", price: "٨٧٠٠ دینار", desc: "Birava sar a 48-saetî bi adaptasyona bîometrîk" },
+                    { name: "Seasonal AI Latte", price: "١٠١٥٠ دینار", desc: "Algorîtmeya AI-yê hunera latte ya bêhempa diafirîne" },
+                    { name: "NFT Cappuccino", price: "٩٤٢٥ دینار", desc: "Çapkirina sînorkirî bi NFT-ya hunerî ya dîjîtal" },
+                    { name: "Metaverse Mocha", price: "١٢٣٢٥ دینار", desc: "Mocha ya hevgirtina VR bi hevgirtina dengê mekanî" }
+                ],
+                info: "6 BN - 10 PN vekirî | Wîfîya belaş | Asîstanê Barîsta AI"
+            }
+        };
+
+        let currentLanguage = 'en';
+        
+        // Generate QR code
+        function generateQRCode(lang) {
+            currentLanguage = lang;
+            
+            // Update active button
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Get menu data for selected language
+            const menu = menuData[lang];
+            
+            // Create QR content
+            const qrContent = `
+BREW & BEAN COFFEE MENU
+=======================
+Language: ${lang === 'en' ? 'English' : lang === 'ar' ? 'Arabic' : 'Kurdish'}
+Date: ${new Date().toLocaleDateString()}
+Time: ${new Date().toLocaleTimeString()}
+
+MENU ITEMS:
+${menu.items.map((item, index) => 
+    `${index + 1}. ${item.name}
+   Price: ${item.price}
+   ${item.desc}
+`).join('\n')}
+
+ADDITIONAL INFO:
+${menu.info}
+
+VISIT: ${menu.url}
+SCAN DATE: ${new Date().toISOString().split('T')[0]}
+            `;
+            
+            // Clear previous QR code
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // Generate new QR code
+            QRCode.toCanvas(document.getElementById('qrcode'), qrContent, {
+                width: 250,
+                height: 250,
+                colorDark: "#3E2723",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.H
+            }, function(error) {
+                if (error) {
+                    console.error(error);
+                    document.getElementById('qrcode').innerHTML = `
+                        <div style="color: #8B4513; text-align: center; padding: 40px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                            <p>QR Code generation failed. Please try again.</p>
+                        </div>
+                    `;
+                }
+            });
+            
+            // Update displayed URL
+            document.getElementById('qrLink').textContent = menu.url;
+            
+            // Update generation time
+            const now = new Date();
+            document.getElementById('generationTime').textContent = 
+                `${now.toLocaleDateString()} ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+            
+            // Update menu items display based on language
+            updateMenuDisplay(lang);
+        }
+        
+        // Update menu items display
+        function updateMenuDisplay(lang) {
+            const menu = menuData[lang];
+            const itemsContainer = document.querySelector('.menu-info');
+            
+            itemsContainer.innerHTML = `
+                <h3><i class="fas fa-mug-hot"></i> ${lang === 'en' ? 'What\'s in the QR Menu:' : 
+                    lang === 'ar' ? 'ماذا في القائمة:' : 'Çi di menûya QR de ye:'}</h3>
+                ${menu.items.slice(0, 4).map(item => `
+                    <div class="coffee-item">
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-price">${item.price}</span>
+                    </div>
+                `).join('')}
+                <div class="coffee-item">
+                    <span class="item-name">${lang === 'en' ? '+ 4 more specialty drinks' : 
+                        lang === 'ar' ? '+ 4 مشروبات أخرى' : '+ 4 vexwarinên taybetî'}</span>
+                    <span class="item-price"><i class="fas fa-ellipsis-h"></i></span>
+                </div>
+            `;
+        }
+        
+        // Refresh QR code
+        function refreshQR() {
+            generateQRCode(currentLanguage);
+            
+            // Show refresh animation
+            const qrDisplay = document.querySelector('.qrcode-display');
+            qrDisplay.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                qrDisplay.style.transform = 'scale(1)';
+            }, 300);
+            
+            return false;
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            generateQRCode('en');
+            
+            // Auto-refresh QR code every 5 minutes
+            setInterval(() => {
+                generateQRCode(currentLanguage);
+            }, 300000);
+        });
+    </script>
+</body>
+</html>
